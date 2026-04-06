@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI-Based Smart Border Intrusion Detection System — Real-time IR sensor, ESP32-CAM, and AI threat analysis.">
+  <title>SBIDS — Mission Control</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡</text></svg>">
+</head>
+<body>
+
+  <!-- ═══ LOGIN ═══ -->
+  <div class="login-overlay" id="login-overlay">
+    <div class="login-top-bar"></div>
+    <div class="login-card">
+      <div class="login-logo-area">
+        <div class="login-logo">🛡</div>
+        <div class="login-system-name">AI-Based Smart Border Intrusion Detection System</div>
+        <div class="login-system-sub">Mission Control — Authorized Access Only</div>
+      </div>
+
+      <div class="login-divider"></div>
+
+      <label class="login-label" for="login-user">Operator ID (Hint: ADMIN)</label>
+      <input class="login-input" id="login-user" type="text" placeholder="ADMIN" autocomplete="off">
+
+      <label class="login-label" for="login-pass">Access Code (Hint: 12345)</label>
+      <input class="login-input" id="login-pass" type="password" placeholder="12345">
+
+      <button class="login-btn" id="login-btn">AUTHENTICATE &amp; ENTER</button>
+      <div class="login-error" id="login-error"></div>
+
+      <div class="login-credits">
+        <div class="login-credits-title">Project Credits</div>
+        <div class="login-credits-grid">
+          <div class="credit-item">
+            <div class="credit-key">Project</div>
+            <div class="credit-val">AI-Based Smart Border<br>Intrusion Detection</div>
+          </div>
+          <div class="credit-item">
+            <div class="credit-key">Guide</div>
+            <div class="credit-val">Prof. [Guide Name]<br>Dept. of ECE</div>
+          </div>
+          <div class="credit-item">
+            <div class="credit-key">Team</div>
+            <div class="credit-val">Member 1<br>Member 2</div>
+          </div>
+          <div class="credit-item">
+            <div class="credit-key">&nbsp;</div>
+            <div class="credit-val">Member 3<br>Member 4</div>
+          </div>
+        </div>
+        <div class="login-footer">Final Year Project &bull; 2025–2026 &bull; Confidential</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SYSTEM OFF OVERLAY ═══ -->
+  <div class="system-off-overlay" id="system-off-overlay">
+    <div class="off-icon">⏻</div>
+    <div class="off-text">System Offline</div>
+    <div class="off-subtext">Toggle power to activate</div>
+  </div>
+
+  <!-- ═══ HEADER ═══ -->
+  <header class="header" id="header">
+    <div class="header-left">
+      <div class="header-logo">🛡</div>
+      <div>
+        <div class="header-title">AI-Based Smart Border Intrusion Detection System</div>
+        <div class="header-subtitle">Real-Time Surveillance &bull; IR + CAM + AI &bull; Manual Mode</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="power-toggle" id="power-toggle">
+        <span class="power-toggle-label">Power</span>
+        <div class="power-switch on" id="power-switch">
+          <div class="power-switch-knob"></div>
+        </div>
+      </div>
+      <div class="system-status">
+        <span class="status-dot" id="system-status-dot"></span>
+        <span id="system-status-text">OPERATIONAL</span>
+      </div>
+      <div class="clock" id="clock">00:00:00</div>
+    </div>
+  </header>
+
+  <!-- ═══ ALERT BANNER ═══ -->
+  <div class="alert-banner" id="alert-banner">
+    <span>■</span>
+    <span>INTRUSION DETECTED — UNAUTHORIZED HUMAN PRESENCE — BORDER BREACH PROTOCOL ACTIVE</span>
+    <span>■</span>
+  </div>
+
+  <!-- ═══ MISSION STATUS BAR ═══ -->
+  <div class="mission-bar">
+    <div class="mission-stat">
+      <span class="mission-stat-label">IR Sensor</span>
+      <span class="mission-stat-value green" id="ms-ir">ONLINE</span>
+    </div>
+    <div class="mission-stat">
+      <span class="mission-stat-label">Camera</span>
+      <span class="mission-stat-value" id="ms-cam">STANDBY</span>
+    </div>
+    <div class="mission-stat">
+      <span class="mission-stat-label">AI Engine</span>
+      <span class="mission-stat-value" id="ms-ai">IDLE</span>
+    </div>
+    <div class="mission-stat">
+      <span class="mission-stat-label">Total Triggers</span>
+      <span class="mission-stat-value" id="ms-triggers">0</span>
+    </div>
+    <div class="mission-stat">
+      <span class="mission-stat-label">Alerts Fired</span>
+      <span class="mission-stat-value amber" id="ms-alerts">0</span>
+    </div>
+  </div>
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <main class="dashboard" id="dashboard">
+
+    <!-- IR SENSOR -->
+    <section class="panel ir-panel" id="ir-panel">
+      <div class="panel-header">
+        <span class="panel-title">IR Sensor Module</span>
+        <div class="panel-status">
+          <span class="panel-status-dot" id="ir-status-dot"></span>
+          <span id="ir-badge-text">ONLINE</span>
+        </div>
+      </div>
+      <div class="ir-waveform-wrap">
+        <canvas id="ir-waveform-canvas" style="width:100%;height:100%;display:block;"></canvas>
+      </div>
+      <div class="ir-stats">
+        <div class="ir-stat">
+          <div class="ir-stat-label">State</div>
+          <div class="ir-stat-value" id="ir-status-value">IDLE</div>
+        </div>
+        <div class="ir-stat">
+          <div class="ir-stat-label">Triggers</div>
+          <div class="ir-stat-value" id="ir-count-value">0</div>
+        </div>
+        <div class="ir-stat">
+          <div class="ir-stat-label">Sensitivity</div>
+          <div class="ir-stat-value">HIGH</div>
+        </div>
+        <div class="ir-stat">
+          <div class="ir-stat-label">Range</div>
+          <div class="ir-stat-value">12 m</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAMERA FEED -->
+    <section class="panel camera-panel" id="camera-panel">
+      <div class="panel-header">
+        <span class="panel-title">ESP32-CAM Live Feed</span>
+        <div class="panel-status">
+          <span class="panel-status-dot idle" id="cam-status-dot"></span>
+          <span id="cam-badge-text">NO SIGNAL</span>
+        </div>
+      </div>
+      <div class="camera-viewport" id="camera-viewport">
+        <canvas class="camera-canvas" id="camera-canvas"></canvas>
+        <div class="camera-overlay"></div>
+        <div class="camera-hud">
+          <div class="camera-hud-corner tl"></div>
+          <div class="camera-hud-corner tr"></div>
+          <div class="camera-hud-corner bl"></div>
+          <div class="camera-hud-corner br"></div>
+        </div>
+        <div class="camera-timestamp" id="cam-timestamp">----.--.-- --:--:--</div>
+        <div class="camera-rec" id="camera-rec">
+          <span class="camera-rec-dot"></span><span>REC</span>
+        </div>
+        <div class="camera-label" id="cam-label">NO SIGNAL</div>
+        <div class="detection-box" id="detection-box">
+          <div class="detection-box-label" id="detection-box-label">HUMAN DETECTED</div>
+        </div>
+      </div>
+      <div class="camera-meta">
+        <div class="camera-meta-item">
+          <div class="camera-meta-label">Resolution</div>
+          <div class="camera-meta-value">1080p</div>
+        </div>
+        <div class="camera-meta-item">
+          <div class="camera-meta-label">FPS</div>
+          <div class="camera-meta-value" id="cam-fps">--</div>
+        </div>
+        <div class="camera-meta-item">
+          <div class="camera-meta-label">Mode</div>
+          <div class="camera-meta-value" id="cam-mode">OFF</div>
+        </div>
+        <div class="camera-meta-item">
+          <div class="camera-meta-label">Protocol</div>
+          <div class="camera-meta-value">RTSP</div>
+        </div>
+        <div class="camera-meta-item">
+          <div class="camera-meta-label">Codec</div>
+          <div class="camera-meta-value">H.264</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI ENGINE -->
+    <section class="panel ai-panel" id="ai-panel">
+      <div class="panel-header">
+        <span class="panel-title">AI Detection Engine</span>
+        <div class="panel-status">
+          <span class="panel-status-dot idle" id="ai-status-dot"></span>
+          <span id="ai-badge-text">STANDBY</span>
+        </div>
+      </div>
+
+      <div class="ai-scan-bar-wrap">
+        <div class="ai-scan-bar" id="ai-scan-bar"></div>
+      </div>
+
+      <div class="ai-classification">
+        <div class="ai-class-item">
+          <span class="ai-class-label">🧑 Human</span>
+          <div class="ai-class-confidence">
+            <div class="confidence-bar-bg"><div class="confidence-bar human" id="conf-human-bar" style="width:0%"></div></div>
+            <span class="confidence-value" id="conf-human-val">--</span>
+          </div>
+        </div>
+        <div class="ai-class-item">
+          <span class="ai-class-label">🐾 Animal</span>
+          <div class="ai-class-confidence">
+            <div class="confidence-bar-bg"><div class="confidence-bar animal" id="conf-animal-bar" style="width:0%"></div></div>
+            <span class="confidence-value" id="conf-animal-val">--</span>
+          </div>
+        </div>
+        <div class="ai-class-item">
+          <span class="ai-class-label">🚗 Vehicle</span>
+          <div class="ai-class-confidence">
+            <div class="confidence-bar-bg"><div class="confidence-bar vehicle" id="conf-vehicle-bar" style="width:0%"></div></div>
+            <span class="confidence-value" id="conf-vehicle-val">--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-result-block">
+        <div class="ai-result-label">Classification Output</div>
+        <div class="ai-result-value" id="ai-result-value">—</div>
+      </div>
+
+      <div class="threat-gauge">
+        <div class="gauge-label-row">
+          <span class="gauge-lbl">Threat Level</span>
+          <span class="gauge-lbl" id="gauge-label-text">LOW</span>
+        </div>
+        <div class="gauge-track"><div class="gauge-fill low" id="gauge-fill"></div></div>
+        <div class="gauge-label-row" style="margin-top:4px">
+          <span class="gauge-lbl">LOW</span>
+          <span class="gauge-lbl">MEDIUM</span>
+          <span class="gauge-lbl">HIGH</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- JSON STATUS -->
+    <section class="panel status-panel" id="status-panel">
+      <div class="panel-header">
+        <span class="panel-title">System Status Output</span>
+        <div class="panel-status">
+          <span class="panel-status-dot"></span>
+          <span>LIVE</span>
+        </div>
+      </div>
+      <pre class="json-output" id="json-output"></pre>
+    </section>
+
+    <!-- SYSTEM INFO -->
+    <section class="panel details-panel" id="details-panel">
+      <div class="panel-header">
+        <span class="panel-title">System Info</span>
+        <div class="panel-status">
+          <span class="panel-status-dot"></span><span>ACTIVE</span>
+        </div>
+      </div>
+      <div>
+        <div class="detail-row"><span class="detail-label">MCU</span><span class="detail-value">ESP32-CAM</span></div>
+        <div class="detail-row"><span class="detail-label">IR Sensor</span><span class="detail-value">PIR HC-SR501</span></div>
+        <div class="detail-row"><span class="detail-label">AI Model</span><span class="detail-value">YOLOv8-Nano</span></div>
+        <div class="detail-row"><span class="detail-label">Alert Output</span><span class="detail-value">Buzzer + Dashboard</span></div>
+        <div class="detail-row"><span class="detail-label">Trigger Mode</span><span class="detail-value">Manual</span></div>
+        <div class="detail-row"><span class="detail-label">Uptime</span><span class="detail-value green" id="uptime-value">00:00:00</span></div>
+        <div class="detail-row"><span class="detail-label">Total Alerts</span><span class="detail-value amber" id="total-alerts-value">0</span></div>
+      </div>
+    </section>
+
+    <!-- EVENT LOG -->
+    <section class="panel log-panel" id="log-panel">
+      <div class="panel-header">
+        <span class="panel-title">Event Log</span>
+        <div class="panel-status">
+          <span class="panel-status-dot"></span><span>RECORDING</span>
+        </div>
+      </div>
+      <div class="event-log" id="event-log"></div>
+    </section>
+
+  </main>
+
+  <!-- ═══ CONTROL BAR ═══ -->
+  <div class="control-bar">
+    <button class="ctrl-btn primary" id="btn-trigger">⚡ TRIGGER IR</button>
+    <button class="ctrl-btn" id="btn-reset">↺ RESET</button>
+    <button class="ctrl-btn active" id="btn-buzzer">🔊 BUZZER ON</button>
+    <button class="ctrl-btn" id="btn-auto">⟳ AUTO: OFF</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
